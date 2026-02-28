@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8">
+    <title>My Toolbox</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-layout">
+        <!-- 侧边栏 -->
+        <div class="sidebar">
+            <div class="nav-item active" onclick="switchTab(this, 'tab-welcome')"><span class="nav-icon">🏠</span><span class="nav-text">首页</span></div>
+            <div class="nav-item" onclick="switchTab(this, 'tab-layer')"><span class="nav-icon">📑</span><span class="nav-text">图层</span></div>
+            <div class="nav-item" onclick="switchTab(this, 'tab-smart')"><span class="nav-icon">💠</span><span class="nav-text">智能对象</span></div>
+            <div class="nav-item" onclick="switchTab(this, 'tab-image')"><span class="nav-icon">🖼️</span><span class="nav-text">图片</span></div>
+            <div class="nav-item" onclick="switchTab(this, 'tab-text')"><span class="nav-icon">T</span><span class="nav-text">文字</span></div>
+            <div class="nav-item" onclick="switchTab(this, 'tab-guide')"><span class="nav-icon">📏</span><span class="nav-text">参考线</span></div>
+            <div class="nav-item" onclick="switchTab(this, 'tab-batch')"><span class="nav-icon">📦</span><span class="nav-text">套版</span></div>
+            
+            <div class="sidebar-footer">
+                <div class="nav-item btn-undo" onclick="runScript('Run_Universal_Undo')" title="后退一步 (Undo)">
+                    <span class="nav-icon">↩️</span><span class="nav-text">撤销</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="content-area">
+            <!-- 1. 欢迎界面 -->
+            <div id="tab-welcome" class="tab-panel active">
+                <div class="welcome-box">
+                    <h3>多功能图牛工具箱</h3>
+                    <p>请点击左侧图标选择功能模块</p>
+                    <div class="divider"></div>
+                    <button class="btn-small" onclick="location.reload()">🔄 刷新面板</button>
+                </div>
+            </div>
+
+            <!-- 2. 图层管理模块 -->
+            <div id="tab-layer" class="tab-panel">
+                <div class="panel-header">图层超级管理</div>
+                
+                <div class="sub-label">批量重命名 (选中图层)</div>
+                <div class="input-grid">
+                    <div class="input-group"><span>前缀:</span> <input type="text" id="lr_prefix" placeholder="Icon_" onkeydown="checkEnter(event, 'runLayerRenameFix')"></div>
+                    <div class="input-group"><span>后缀:</span> <input type="text" id="lr_suffix" placeholder="_S" onkeydown="checkEnter(event, 'runLayerRenameFix')"></div>
+                </div>
+                <button class="btn-full" onclick="runLayerRenameFix()">执行：添加前缀/后缀</button>
+                
+                <div class="input-group" style="margin-top:10px;">
+                    <span>统一名:</span> <input type="text" id="lr_base" placeholder="Item" onkeydown="checkEnter(event, 'runLayerRenameSeq')">
+                </div>
+                <button class="btn-full" style="margin-top:5px;" onclick="runLayerRenameSeq()">执行：重命名 + 序号 (_01, _02)</button>
+
+                <div class="sub-label" style="margin-top:20px;">一键清理与操作</div>
+                <div class="grid-container">
+                    <button class="btn" style="height:50px;" onclick="runScript('Run_Layer_DelEmpty')"><span class="icon">🗑️</span><span>删空图层</span></button>
+                    <button class="btn" style="height:50px;" onclick="runScript('Run_Layer_DelHidden')"><span class="icon">👁️</span><span>删隐藏层</span></button>
+                    <button class="btn" style="height:50px;" onclick="runScript('Run_Layer_UnlockAll')"><span class="icon">🔓</span><span>解锁全部</span></button>
+                    <button class="btn" style="height:50px;" onclick="runScript('Run_Layer_LockAll')"><span class="icon">🔒</span><span>锁定全部</span></button>
+                </div>
+
+                <div class="sub-label" style="margin-top:20px;">智能选择</div>
+                <div class="input-group">
+                    <span>包含名称:</span> <input type="text" id="ls_name" placeholder="输入关键词...">
+                    <button class="btn-mini" style="width:60px;" onclick="runLayerSelectName()">选择</button>
+                </div>
+                <div class="grid-container-small" style="margin-top:10px;">
+                    <button class="btn-mini" onclick="runScript('Run_Layer_SelectType(\'TEXT\')')">全选文字层</button>
+                    <button class="btn-mini" onclick="runScript('Run_Layer_SelectType(\'SHAPE\')')">全选形状层</button>
+                    <button class="btn-mini" onclick="runScript('Run_Layer_SelectType(\'SMART\')')">全选智能对象</button>
+                </div>
+            </div>
+
+            <!-- 3. 智能对象模块 -->
+            <div id="tab-smart" class="tab-panel">
+                <div class="panel-header">智能对象工具箱</div>
+                <div class="grid-container">
+                    <button class="btn" onclick="runSmartRasterize()"><span class="icon">🔳</span><span>栅格化全部</span></button>
+                    <button class="btn" onclick="runSmartUnpack()"><span class="icon">💥</span><span>原位打散</span></button>
+                    <button class="btn" onclick="runSmartEmbed()"><span class="icon">🔗</span><span>链转嵌</span></button>
+                </div>
+                <div class="sub-label" style="margin-top:20px; font-size:10px; color:#666;">
+                    * 原位打散需 Photoshop CC 2020 (v21.0) 及以上版本。<br>
+                    * 链转嵌会自动查找并嵌入文档中所有链接的智能对象。
+                </div>
+            </div>
+
+            <!-- 4. 图片模块 -->
+            <div id="tab-image" class="tab-panel">
+                <div class="panel-header">图片批量处理</div>
+                <div class="grid-container">
+                    <button class="btn" onclick="runImageBatchCrop()"><span class="icon">✂️</span><span>批量裁剪</span></button>
+                    <button class="btn" onclick="runImageBatchOverlay()"><span class="icon">🖼️</span><span>批量覆盖</span></button>
+                    <button class="btn" onclick="runImageColorReplace()"><span class="icon">🎨</span><span>批量换色</span></button>
+                    <button class="btn" onclick="runImageStack()"><span class="icon">🧱</span><span>长图拼接</span></button>
+                    <button class="btn" onclick="runImageSlice()"><span class="icon">🔪</span><span>长图切片</span></button>
+                    <button class="btn" onclick="runImageCompress()"><span class="icon">📉</span><span>批量压缩</span></button>
+                </div>
+            </div>
+
+            <!-- 5. 文字模块 -->
+            <div id="tab-text" class="tab-panel">
+                <div class="panel-header">文字排版与样式</div>
+                <div class="sub-label">排版对齐</div>
+                <div class="grid-container" style="margin-bottom: 15px;">
+                    <button class="btn" onclick="runScript('Run_Align_CenterH')"><span class="icon">↔️</span><span>分别水平居中</span></button>
+                    <button class="btn" onclick="runScript('Run_Align_CenterV')"><span class="icon">↕️</span><span>分别垂直居中</span></button>
+                    <button class="btn" onclick="runScript('Run_Align_Group_CenterH')"><span class="icon">🔳</span><span>整体水平居中</span></button>
+                    <button class="btn" onclick="runScript('Run_Align_Group_CenterV')"><span class="icon">🔳</span><span>整体垂直居中</span></button>
+                </div>
+                <div class="sub-label">样式管理</div>
+                <div class="grid-container" style="margin-bottom: 15px;">
+                    <button class="btn" onclick="runScript('Run_TextCopyStyle')"><span class="icon">📋</span><span>复制样式</span></button>
+                    <button class="btn" onclick="runScript('Run_TextPasteStyle')"><span class="icon">🖌️</span><span>粘贴样式</span></button>
+                </div>
+                <div class="sub-label">内容转换</div>
+                <div class="grid-container">
+                    <button class="btn" onclick="runTextTranslate()"><span class="icon">🌐</span><span>中英互译</span></button>
+                    <button class="btn" onclick="runScript('Run_TextDirection_Toggle')"><span class="icon">🔄</span><span>横竖切换</span></button>
+                    <button class="btn" onclick="runScript('Run_TextCase_Title')"><span class="icon">Aa</span><span>单词大写</span></button>
+                    <button class="btn" onclick="runScript('Run_TextLangSwitch')"><span class="icon">，.</span><span>标点修正</span></button>
+                </div>
+            </div>
+
+            <!-- 6. 参考线模块 -->
+            <div id="tab-guide" class="tab-panel">
+                <div class="panel-header">参考线工具</div>
+                <div class="sub-label">快速定位</div>
+                <div class="grid-container-small">
+                    <button class="btn-mini" onclick="runScript('Run_Guide_Left')">左</button>
+                    <button class="btn-mini" onclick="runScript('Run_Guide_CenterV')">中</button>
+                    <button class="btn-mini" onclick="runScript('Run_Guide_Right')">右</button>
+                    <button class="btn-mini" onclick="runScript('Run_Guide_Top')">顶</button>
+                    <button class="btn-mini" onclick="runScript('Run_Guide_CenterH')">中</button>
+                    <button class="btn-mini" onclick="runScript('Run_Guide_Bottom')">底</button>
+                </div>
+                
+                <div class="sub-label" style="margin-top: 20px;">指定边距 (px)</div>
+                <div class="input-grid">
+                    <div class="input-group"><span>上:</span> <input type="number" id="g_top" onkeydown="checkEnter(event, 'runGuideMargin')"></div>
+                    <div class="input-group"><span>下:</span> <input type="number" id="g_bottom" onkeydown="checkEnter(event, 'runGuideMargin')"></div>
+                    <div class="input-group"><span>左:</span> <input type="number" id="g_left" onkeydown="checkEnter(event, 'runGuideMargin')"></div>
+                    <div class="input-group"><span>右:</span> <input type="number" id="g_right" onkeydown="checkEnter(event, 'runGuideMargin')"></div>
+                </div>
+                <button class="btn-full" onclick="runGuideMargin()">分别生成</button>
+
+                <div class="input-group" style="margin-top: 10px;">
+                    <span>四周统一:</span> <input type="number" id="g_all" placeholder="输入数值..." onkeydown="checkEnter(event, 'runGuideMarginAll')">
+                </div>
+                <button class="btn-full" style="margin-top:5px;" onclick="runGuideMarginAll()">一键生成四周参考线</button>
+                
+                <div class="sub-label" style="margin-top: 20px;">均匀网格</div>
+                <div class="input-grid">
+                    <div class="input-group"><span>行:</span> <input type="number" id="g_rows" onkeydown="checkEnter(event, 'runGuideGrid')"></div>
+                    <div class="input-group"><span>列:</span> <input type="number" id="g_cols" onkeydown="checkEnter(event, 'runGuideGrid')"></div>
+                </div>
+                <button class="btn-full" onclick="runGuideGrid()">生成网格参考线</button>
+                
+                <button class="btn-full btn-danger" style="margin-top:10px" onclick="runScript('Run_Guide_ClearAll')">清除所有参考线</button>
+            </div>
+            
+            <!-- 7. 批量套版模块 -->
+            <div id="tab-batch" class="tab-panel">
+                 <div class="panel-header">批量套版向导</div>
+                 <div class="sub-label" style="margin-top:5px; display:flex; justify-content:space-between;">
+                     <span>1. 变量绑定 (CSV列名 -> 图层名)</span>
+                     <button class="btn-mini" style="background-color:#0078d7; border:none; color:white;" onclick="batchAddVarFromActive()">+ 绑定选中图层</button>
+                 </div>
+                 <div class="var-list-container" id="var-list">
+                     <div class="empty-tip">请在PS中选中图层，然后点击右上角“绑定选中图层”</div>
+                 </div>
+
+                 <div class="sub-label" style="margin-top:15px;">2. 数据源选择</div>
+                 <div style="margin-bottom:10px;">
+                     <button class="btn-full" style="background-color:#4caf50;" onclick="batchExportTemplate()">📄 导出 Excel 模板</button>
+                     <div style="font-size:9px; color:#888; margin-top:3px;">* 模板将包含已绑定变量列及最后一列图片路径</div>
+                 </div>
+
+                 <div class="input-group" style="margin-bottom:5px;">
+                     <button class="btn-mini" style="width:70px;" onclick="batchSelectCSV()">选择CSV</button>
+                     <span id="csv-path-display" class="path-text">未选择文件</span>
+                 </div>
+
+                 <div class="sub-label" style="margin-top:15px;">3. 数据预览 (前5行)</div>
+                 <div class="preview-wrapper" id="data-preview">
+                     <div style="padding:10px; text-align:center; color:#666;">请先加载 CSV 文件</div>
+                 </div>
+
+                 <div class="sub-label" style="margin-top:15px;">4. 输出设置</div>
+                 <div class="input-grid">
+                     <div class="input-group" style="justify-content: flex-start;">
+                         <input type="checkbox" id="batch-save-psd" style="width:auto; margin:0 5px;"> <span>保留PSD源文件</span>
+                     </div>
+                     <div class="input-group">
+                         <span>格式:</span>
+                         <select id="batch-format" style="background:#333; color:#fff; border:none; outline:none;">
+                             <option value="jpg">JPG</option>
+                             <option value="png">PNG</option>
+                         </select>
+                     </div>
+                 </div>
+
+                 <button class="btn-full btn-run" style="margin-top:15px; height:40px; font-size:14px;" onclick="runBatchGenerator()">🚀 开始批量生成</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本引用区域 -->
+    <script src="CSInterface.js"></script>
+    <script src="main.js"></script> <!-- 核心初始化与 Mock 逻辑 -->
+    
+    <!-- 模块化脚本 -->
+    <script src="js/utils.js"></script>
+    <script src="js/layer.js"></script>
+    <script src="js/guide.js"></script>
+    <script src="js/text.js"></script>
+    <script src="js/batch.js"></script>
+    <script src="js/smartObject.js"></script> <!-- 已重命名 -->
+    <script src="js/image.js"></script>
+    
+</body>
+</html>
